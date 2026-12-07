@@ -90,6 +90,9 @@ public class service {
                     .sum()
         );
     }
+    public String fun() {
+        return "Vanakam";
+    }
 }
 /*
 CompletableFuture<Void> allDone =

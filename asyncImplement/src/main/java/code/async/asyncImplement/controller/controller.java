@@ -12,12 +12,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/api")
 public class controller {
     @Autowired
     private service userService;
+    @Autowired
+    private Executor apiExecutor;
     @PostMapping("/post")
     public ResponseEntity<Integer> save(@RequestParam String name, @RequestParam String email) {
         return new ResponseEntity<>(userService.save(name, email), HttpStatus.OK);
@@ -37,6 +41,17 @@ public class controller {
         return userService.getAll().thenApply(ResponseEntity::ok);
         //userService.getAll().thenApply( value -> ResponseEntity.ok(value) );
     }
+
+    @GetMapping("/timeOutFunction")
+    public CompletableFuture<ResponseEntity<String>> fun() {
+        // if function return exceed 30s then it returns only 200 ok and a dedicated TaskExecutor is not strictly required for this code to work
+        return CompletableFuture.supplyAsync(() -> userService.fun()).completeOnTimeout(null, 30, TimeUnit.SECONDS)
+                .thenApply(ResponseEntity::ok);
+        /*dedicated TaskExecutor
+        return CompletableFuture.supplyAsync(() -> userService.fun(), apiExecutor).completeOnTimeout(null, 30, TimeUnit.SECONDS)
+                .thenApply(ResponseEntity::ok);*/
+    }
+
     @GetMapping("/combine")
     public CompletableFuture<ResponseEntity<combine.data>> data(@RequestParam Integer a, @RequestParam Integer b, @RequestParam String value) throws InterruptedException {
         CompletableFuture<combine.data1> vdata1 = userService.data1(a);
